@@ -61,6 +61,10 @@ scripts/validate-dsl.mjs     DSL / MDX の検証 (構文 + xtype/layout 照合�
                              csv の列数)。npm run validate
 scripts/fixtures/            検証用ファイル (blocks-error.mdx: 各フェンスにわざと構文エラーを入れたもの)
 scripts/shot-uivolve.mjs     DSL / MDX を Playground に流し込みスクリーンショットを撮る
+scripts/deck/                説明資料 docs/uivolve-overview-deck.pptx の生成 (pptxgenjs。独立した package)。
+                             capture.mjs が Playground から shots/ を撮り (npm run dev が必要)、
+                             build.js が組み立てる: cd scripts/deck && npm ci && npm run build。
+                             書式は ../fre-components の *-overview-deck に合わせている
 ```
 
 公開 URL: https://6in.github.io/uivolve/ (Playground)、/mdx-playground/ (MDX Playground)、

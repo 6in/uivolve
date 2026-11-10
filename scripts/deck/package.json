@@ -1,0 +1,18 @@
+{
+  "name": "uivolve-deck",
+  "private": true,
+  "description": "docs/uivolve-overview-deck.pptx を作る (npm run deck)",
+  "scripts": {
+    "build": "node build.js ../../docs/uivolve-overview-deck.pptx"
+  },
+  "dependencies": {
+    "pptxgenjs": "3.12.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-icons": "5.4.0",
+    "sharp": "0.33.5"
+  },
+  "allowScripts": {
+    "sharp@0.33.5": true
+  }
+}
