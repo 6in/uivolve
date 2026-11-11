@@ -32,6 +32,14 @@ packages/core/          @uivolve/core — DSL パーサー + レンダラー本�
 packages/remark-mock/   ```uivolve フェンスと <uivolve src="./dsl/x.yaml"/> (外部 DSL 参照。readFile
                         オプションで読込を差し替え可) を <ExtMockup/> に、図・表フェンス
                         (DEFAULT_FENCE_LANGS) を <FenceBlock/> に変換する remark プラグイン (依存ゼロ)
+packages/site/          別リポジトリの仕様書フォルダ (.mdx / .md + 参照する YAML) を静的サイトにする
+                        CLI (bin/uivolve-site.mjs、中身は Astro) と GitHub Action (action.yml)。
+                        利用側の MDX から注入される import は vite.resolve.dedupe でこのパッケージから解決させる。
+                        .md は JSX が使えないので remark-md-mocks がプレースホルダにし、ブラウザ側
+                        (site/lib/mount-md.ts) で描く。ビルドは .build/ に出してから --out へコピーする
+                        (Astro の事前描画が出力先の中で依存を import するため)。example/ が動作見本。
+                        scripts/pack.mjs が core / remark-mock を同梱した npx 実行用 tgz を作る
+                        (依存はロックの版に固定)。site-v<version> タグで release-site.yml が Release に添付
 apps/playground/        エディタ + ライブプレビュー (Vite + Monaco)
   src/monaco-setup.ts     Monaco のローカルバンドル設定 (worker / 診断オフ)
   src/dsl-completion.ts   xtype/layout/プロパティの入力補完とスニペット (meta.ts から生成)
@@ -83,6 +91,8 @@ npm run ext:build   # VSCode 拡張をビルド (dist/)
 npm run ext:vsix    # VSCode 拡張を VSIX にパッケージ (apps/vscode-ext/uivolve-vscode.vsix)
 npm run mdx:dev     # MDX デモを http://localhost:4321 で起動
 npm run mdx:build   # MDX デモの静的ビルド (remark プラグインの検証を兼ねる)
+npm run site -- build <dir> [--out _site] [--base /repo/]  # 仕様書フォルダを静的サイトに (dev / preview も)
+npm run site:pack   # npx で直接実行できる tgz を packages/site/dist/ に作る
 npm run pages       # Pages 用ビルドをローカル実行 (site/ へ出力。公開は main への push で Actions が自動実行)
 ```
 

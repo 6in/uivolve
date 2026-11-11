@@ -1,0 +1,69 @@
+# @uivolve/site (仕様書フォルダを静的サイトにする CLI) の tgz を作り、GitHub Release に添付する。
+# 添付した tgz は npx で直接実行できる:
+#   npx https://github.com/6in/uivolve/releases/download/site-v0.1.0/uivolve-site-0.1.0.tgz build docs
+#
+# 使い方:
+#   1. packages/site/package.json の version を上げてコミット
+#   2. 同じバージョンのタグを push:  git tag site-v0.2.0 && git push origin site-v0.2.0
+#   → Release "site-v0.2.0" が作られ、uivolve-site-0.2.0.tgz が添付される
+#
+# workflow_dispatch で手動実行した場合は Release を作らず、Artifacts に tgz を置くだけ (動作確認用)
+name: Release uivolve-site
+
+on:
+  push:
+    tags: ['site-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - id: meta
+        name: バージョンの確認 (タグと package.json の version が一致すること)
+        run: |
+          VERSION=$(node -p "require('./packages/site/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "site-v$VERSION" ]]; then
+            echo "::error::タグ $GITHUB_REF_NAME と packages/site/package.json の version ($VERSION) が一致しません"
+            exit 1
+          fi
+
+      # core / remark-mock を同梱した tgz → packages/site/dist/uivolve-site-<version>.tgz
+      - run: node packages/site/scripts/pack.mjs
+
+      # 利用者と同じく、リポジトリの外で npx から実行できることを確かめる
+      - name: tgz を npx で動かして同梱サンプルをビルド
+        run: |
+          TGZ="$PWD/packages/site/dist/uivolve-site-${{ steps.meta.outputs.version }}.tgz"
+          cp -r packages/site/example "$RUNNER_TEMP/docs"
+          cd "$RUNNER_TEMP"
+          # 絶対パスをそのまま渡すと npx はコマンドとみなすので --package で渡す
+          npx --yes --package "$TGZ" uivolve-site build docs --out _site --base /smoke/ --quiet
+          test -f _site/index.html && test -f _site/screens/inquiry/index.html
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uivolve-site-${{ steps.meta.outputs.version }}
+          path: packages/site/dist/uivolve-site-*.tgz
+          if-no-files-found: error
+
+      - if: github.ref_type == 'tag'
+        name: Release を作成して tgz を添付
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/uivolve-site-$VERSION.tgz"
+          gh release create "$GITHUB_REF_NAME" packages/site/dist/uivolve-site-*.tgz \
+            --title "uivolve-site v$VERSION" \
+            --generate-notes \
+            --notes "実行: \`npx $URL build docs --out _site\`"

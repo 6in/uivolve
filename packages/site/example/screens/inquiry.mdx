@@ -1,0 +1,36 @@
+---
+title: 問い合わせ画面
+description: 一覧と登録フォーム
+---
+
+# 問い合わせ画面
+
+## 一覧
+
+DSL を別ファイル ([dsl/inquiry-list.yaml](./dsl/inquiry-list.yaml)) に置き、タグで参照する。
+
+<uivolve src="./dsl/inquiry-list.yaml" height={300} />
+
+## 登録フォーム
+
+```uivolve height=300
+xtype: form
+title: 問い合わせ登録
+bodyPadding: 12
+items:
+  - { xtype: textfield, itemId: subject, fieldLabel: 件名, allowBlank: false }
+  - { xtype: combobox, itemId: kind, fieldLabel: 種別, options: [質問, 不具合, 要望] }
+  - { xtype: textarea, itemId: body, fieldLabel: 内容, rows: 4 }
+bbar:
+  - '->'
+  - { itemId: btnCancel, text: キャンセル, handler: onCancel }
+  - { itemId: btnSave, text: 登録, ui: primary, handler: onSave }
+```
+
+## 画面遷移
+
+```mermaid
+flowchart LR
+  list[一覧] -->|新規| form[登録フォーム]
+  form -->|登録| list
+```

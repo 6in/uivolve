@@ -1,0 +1,43 @@
+# 画面仕様書 (docs/ の .mdx / .md) を GitHub Pages に公開するワークフローの雛形。
+# 使う側のリポジトリに .github/workflows/spec-pages.yml としてコピーする。
+# 事前にリポジトリの Settings → Pages → Source を「GitHub Actions」にしておくこと。
+name: Spec Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: 6in/uivolve/packages/site@main
+        with:
+          src: docs # 仕様書のフォルダ
+          title: 画面仕様書 # サイト名
+          # base は省略すると /<リポジトリ名>/ になる
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

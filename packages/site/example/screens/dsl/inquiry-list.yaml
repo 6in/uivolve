@@ -1,0 +1,13 @@
+xtype: grid
+itemId: inquiryGrid
+title: 問い合わせ一覧
+columns:
+  - { text: 番号, dataIndex: no, width: 90 }
+  - { text: 件名, dataIndex: subject, flex: 1 }
+  - { text: 種別, dataIndex: kind, width: 90 }
+  - { text: 状態, dataIndex: status, width: 90 }
+store:
+  data:
+    - { no: Q-001, subject: ログインできない, kind: 不具合, status: 対応中 }
+    - { no: Q-002, subject: CSV 出力の項目を増やしたい, kind: 要望, status: 受付 }
+    - { no: Q-003, subject: パスワードの変更方法, kind: 質問, status: 完了 }

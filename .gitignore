@@ -1,8 +1,11 @@
 node_modules/
 dist/
-site/
+/site/
 .astro/
 *.log
 .DS_Store
 work/
 *.vsix
+.build/
+_site/
+.pack/

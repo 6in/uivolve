@@ -1,0 +1,50 @@
+---
+// 仕様書 1 ファイル = 1 ページ。トップに index.mdx がなければ一覧ページを自動で作る
+import { render } from 'astro:content'
+import MdMount from '../layouts/MdMount.astro'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { href, loadDocs, navGroups, siteTitle, type Doc } from '../lib/docs'
+
+export async function getStaticPaths() {
+  const docs = await loadDocs()
+  const paths = docs.map((d) => ({ params: { slug: d.slug || undefined }, props: { id: d.entry.id } }))
+  if (!docs.some((d) => d.slug === '')) paths.push({ params: { slug: undefined }, props: { id: null } })
+  return paths
+}
+
+const { id } = Astro.props as { id: string | null }
+const docs = await loadDocs()
+const doc: Doc | undefined = docs.find((d) => d.entry.id === id)
+const { Content } = doc ? await render(doc.entry) : { Content: null }
+const groups = navGroups(docs)
+const isMd = !!doc && /\.md$/i.test(doc.entry.filePath ?? '')
+---
+
+<SiteLayout title={doc ? doc.title : siteTitle} description={doc?.description} docs={docs} current={doc?.slug ?? ''}>
+  {
+    Content ? (
+      <>
+        <Content />
+        {isMd && <MdMount />}
+      </>
+    ) : (
+      <>
+        <h1>{siteTitle}</h1>
+        {docs.length === 0 && <p>仕様書 (.mdx / .md) が見つからなかった。</p>}
+        {groups.map((g) => (
+          <section>
+            {g.dir && <h2>{g.index ? <a href={href(g.index.slug)}>{g.label}</a> : g.label}</h2>}
+            <ul class="doc-list">
+              {g.docs.map((d) => (
+                <li>
+                  <a href={href(d.slug)}>{d.title}</a>
+                  {d.description && <span class="doc-desc">{d.description}</span>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </>
+    )
+  }
+</SiteLayout>

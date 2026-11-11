@@ -1,0 +1,49 @@
+name: uivolve site build
+description: MDX / Markdown の画面仕様書フォルダ (uivolve のモック・図・表入り) を静的サイトにビルドする
+author: uivolve
+
+inputs:
+  src:
+    description: 仕様書 (.mdx / .md) を置いたフォルダ (リポジトリのルートからの相対パス)
+    default: docs
+  out:
+    description: 出力先フォルダ
+    default: _site
+  base:
+    description: >-
+      公開する URL のパス。省略時は GitHub Pages に合わせる
+      (<owner>.github.io リポジトリなら /、それ以外は /<リポジトリ名>/)
+    default: ''
+  title:
+    description: サイト名 (ヘッダーとトップページに出る)
+    default: 画面仕様書
+  node-version:
+    description: 使う Node.js のバージョン
+    default: '22'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    # uivolve のうち、サイトのビルドに要るもの (site / core / remark-mock) だけを入れる
+    - name: Install uivolve-site
+      shell: bash
+      working-directory: ${{ github.action_path }}/../..
+      run: npm ci --no-audit --no-fund -w packages/site
+
+    - name: Build site
+      shell: bash
+      env:
+        SRC: ${{ inputs.src }}
+        OUT: ${{ inputs.out }}
+        BASE: ${{ inputs.base }}
+        TITLE: ${{ inputs.title }}
+      run: |
+        if [ -z "$BASE" ]; then
+          repo="${GITHUB_REPOSITORY#*/}"
+          if [[ "$repo" == *.github.io ]]; then BASE=/; else BASE="/$repo/"; fi
+        fi
+        node "$GITHUB_ACTION_PATH/bin/uivolve-site.mjs" build "$SRC" --out "$OUT" --base "$BASE" --title "$TITLE"

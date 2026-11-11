@@ -44,6 +44,7 @@ npm run dev   # Playground (エディタ + ライブプレビュー) が http://
 ```
 packages/core/        — @uivolve/core: DSL パーサー + レンダラー (React)
 packages/remark-mock/ — @uivolve/remark-mock: ```uivolve フェンス / <uivolve src> / 図・表フェンスを描画する remark プラグイン
+packages/site/        — @uivolve/site: 仕様書フォルダ (MDX / Markdown + YAML) を静的サイトにする CLI と GitHub Action
 apps/playground/      — エディタ + ビューア (Vite)。/mdx-playground/ に MDX Playground も同梱
 apps/mdx-demo/        — Astro + MDX 統合デモ (Markdown 仕様書にモックを埋め込む)
 apps/vscode-ext/      — VSCode 拡張「uivolve Preview」(DSL / MDX のライブプレビュー)
@@ -390,6 +391,33 @@ Astro 5 以前は `mdx({ remarkPlugins: [remarkUivolve] })` でよい。
 
 import を注入しない使い方 (`injectImport: false` でブラウザ内 `evaluate()` する場合など) では、
 `components` に `ExtMockup` と `FenceBlock` の両方を渡す。
+
+## 仕様書フォルダを静的サイトにする (@uivolve/site)
+
+別のリポジトリにある MDX / Markdown の画面仕様書フォルダを、Astro の設定なしでそのまま静的サイトにする
+CLI と GitHub Action。フェンス・図・表・`<uivolve src>` で参照する YAML (.md でも可) が描画され、
+仕様書どうしのリンクの書き換えと目次の生成もする。
+
+```yaml
+# 使う側のリポジトリの .github/workflows/*.yml (雛形: packages/site/templates/github-pages.yml)
+- uses: actions/checkout@v4
+- uses: 6in/uivolve/packages/site@main
+  with: { src: docs, title: 画面仕様書 }
+- uses: actions/upload-pages-artifact@v3
+  with: { path: _site }
+```
+
+```bash
+# インストール不要: GitHub Release の tgz を npx で直接実行する
+npx https://github.com/6in/uivolve/releases/download/site-v0.1.0/uivolve-site-0.1.0.tgz build docs --base /myrepo/
+
+# uivolve を clone している場合
+npm run site -- dev ../myrepo/docs                                       # 手元でライブプレビュー
+npm run site -- build ../myrepo/docs --out ../myrepo/_site --base /myrepo/
+npm run site:pack                                                        # 配布用の tgz を作る
+```
+
+詳細は [packages/site/README.md](packages/site/README.md)。
 
 ## VSCode 拡張 (uivolve Preview)
 

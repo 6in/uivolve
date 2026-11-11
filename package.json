@@ -19,6 +19,8 @@
     "ext:vsix": "npm -w apps/vscode-ext run vsix",
     "mdx:dev": "npm -w apps/mdx-demo run dev",
     "mdx:build": "npm -w apps/mdx-demo run build",
+    "site": "node packages/site/bin/uivolve-site.mjs",
+    "site:pack": "node packages/site/scripts/pack.mjs",
     "pages": "npm -w apps/playground run build:pages && npm -w apps/mdx-demo run build:pages"
   },
   "devDependencies": {
